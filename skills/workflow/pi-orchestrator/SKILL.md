@@ -1,6 +1,6 @@
 ---
 name: pi-orchestrator
-description: Orchestrates independent pi sessions in supervised sequential or parallel workflows, including separate frontend/backend validators and bounded implementation → validation → feedback → repair loops grounded in intent and design.
+description: Orchestrates independent pi sessions in supervised sequential or parallel workflows, including bounded implementation and validation loops. Use only when explicitly invoked as /skill:pi-orchestrator.
 ---
 
 # Pi Orchestrator

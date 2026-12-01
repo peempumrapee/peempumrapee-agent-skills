@@ -48,7 +48,7 @@ For every applicable behavioral criterion, run a concrete scenario against the a
 
 ### Frontend
 
-- Use `browser-control` when available, or an existing equivalent browser automation tool. Discover its actual interface/help; do not invent commands or assume it is installed.
+- Prefer the native `agent_browser` tool when available; otherwise use an installed equivalent browser automation tool. Follow the tool's actual interface; do not invent commands or assume a tool is installed.
 - Exercise the specified user journeys through real interactions: navigation, inputs, actions, state changes, validation errors, and relevant loading/empty/error states. Check accessibility, responsive layouts, or persistence when required by the artifacts.
 - Assert visible outcomes and relevant DOM state; inspect console errors and network results when needed. A page loading, a screenshot, or HTTP 200 alone does not prove the journey works.
 - Record the local URL, scenario, expected/observed result, and relevant browser evidence. Capture screenshots when useful; use `inspect_image` to analyze saved image evidence. Do not infer interactive behavior from images.

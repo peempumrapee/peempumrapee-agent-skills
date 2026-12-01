@@ -22,7 +22,7 @@ Do not write implementation code before a failing test is verified, except for l
 
 Use existing test conventions. When no framework exists, choose a proportionate validation method; ask before a substantial new framework or other scope expansion. Run targeted checks after meaningful changes and required project checks before completion. Broaden testing when failures, integration risks, or repository requirements justify it; do not repeat a full suite after every edit without reason.
 
-Correct tests/fixtures when evidence demonstrates incorrect expectations or an authorized behavior change. Explain the correction and preserve coverage; never weaken assertions solely to hide defects. If tests fail and a simple correction is not supported, use debugging to reproduce, isolate, and verify the cause instead of guessing repeatedly.
+Correct tests/fixtures when evidence demonstrates incorrect expectations or an authorized behavior change. Explain the correction and preserve coverage; never weaken assertions solely to hide defects. If validation fails, diagnose the evidence, make an authorized in-scope repair, and revalidate the affected behavior and regressions. Use debugging to reproduce, isolate, and verify failures when a simple correction is not supported; do not guess repeatedly. Keep retries proportionate and within any assigned budget. Stop for blockers, unsafe effects, scope expansion, or budget exhaustion, and report unresolved or unverified behavior.
 
 ## Handoff
 

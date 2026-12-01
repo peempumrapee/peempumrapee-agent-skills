@@ -153,13 +153,11 @@ Throughout Phase 3, remember: the first line of a stack trace is often the sympt
    - Prefer: correcting a parameter, fixing a typo, adding a missing check, reordering logic.
    - Avoid: adding new libraries, introducing new abstractions, rewriting large modules, refactoring unrelated code.
 2. Explain the proposed fix in plain language: what line(s) will change and why.
-3. **Hard Rule: Do NOT apply the fix yet.**
-   - Present the plan to the user.
-   - Wait for explicit user approval (e.g., "PROCEED", "go ahead", "fix it") before editing any source code.
+3. Present the fix plan and confirm authorization before editing. An existing explicit request to fix the issue or an approved handoff authorizes a minimal in-scope repair; do not ask for approval again solely because diagnosis is complete. A diagnosis-only request does not authorize edits. Ask for approval when the fix expands scope, introduces consequential side effects, or requires a material design decision.
 
 ### Phase 5: Fix Execution & Verification Loop
 
-1. Once approved, capture the reproduced defect in a meaningful failing regression test where applicable and verify that it fails before applying the minimal root-cause fix. Follow the project's test-first requirements; never weaken assertions, rewrite the incident, or change expected behavior solely to hide failure.
+1. Once the fix is authorized, capture the reproduced defect in a meaningful failing regression test where applicable and verify that it fails before applying the minimal root-cause fix. Follow the project's test-first requirements; never weaken assertions, rewrite the incident, or change expected behavior solely to hide failure.
 2. Record the new revision/working-tree/build identity, remove your own temporary instrumentation, and rebuild/restart affected approved local services as needed. Immediately replay the exact Phase 2 scenario with the same fixture and assertions using the original browser/API/runtime tools. Do not substitute a unit-test pass for the live behavior that originally failed.
 3. Evaluate the result against the incident comparison table:
    - **If expected behavior is observed and the reported failure is absent**: Run affected regression tests and relevant cross-layer/error paths. Mark **VERIFIED RESOLVED** only with fresh tool evidence for the corrected target; absence of an exception alone is not sufficient.
