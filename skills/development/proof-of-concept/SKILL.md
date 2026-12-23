@@ -7,7 +7,7 @@ description: Test technical feasibility through hypothesis-driven experiments wi
 
 ## Purpose
 
-Guide disciplined, hypothesis-driven experimentation and research. The agent helps formulate testable hypotheses from the user's goal or question, establishes covered scope and a stopping budget, then tests each hypothesis with isolated experiments — documenting findings at every step and adapting based on accumulated evidence.
+Guide disciplined, hypothesis-driven experimentation and research. The agent helps formulate testable hypotheses from the user's goal or question, establishes covered scope and stop conditions, then tests each hypothesis with isolated experiments — documenting findings at every step and adapting based on accumulated evidence.
 
 ## When to Use
 
@@ -27,7 +27,7 @@ In all cases, the agent helps formulate the hypothesis document.
 
 ## Workflow
 
-In Plan Mode, draft hypotheses only; defer experiment execution and artifact writes. For delegated work, report to the parent and respect its remaining budget. The experiment budget bounds all adaptation and retry instructions below.
+In Plan Mode, draft hypotheses only; defer experiment execution and artifact writes. For delegated work, report to the parent and honor any explicit user-imposed attempt limit. Safety, authorization, and explicit limits bound all adaptation and retry instructions below.
 
 ### 1. EXPLORE — Understand the Problem Space
 
@@ -85,7 +85,7 @@ Present the hypothesis document in this format:
 Authorization: [existing request/ticket scope, or the specific missing authorization]
 ```
 
-Proceed when the user request or ticket already covers this bounded, isolated experiment. Do not repeat approval merely because a worker switched skills. Ask the parent/user before new scope, external effects, or consequential design choices. State the hypothesis, measurable success criteria, and a stopping budget (default: up to three experiment attempts for a supporting ticket spike). Stop at the budget and return evidence or uncertainty; a new hypothesis does not reset it.
+Proceed when the user request or ticket already covers this isolated experiment. Do not repeat approval merely because a worker switched skills. Ask the parent/user before new scope, external effects, or consequential design choices. When intent and measurable success criteria are clear, continue useful evidence-driven attempts until the requested outcomes are established; there is no default attempt cap. State the stop conditions and honor any explicit user-imposed limit without resetting it for a new hypothesis. Stop on cancellation, unsafe effects, blockers, an explicit limit, or when evidence supports no useful next experiment; report evidence and uncertainty.
 
 ### 4. EXECUTE — Hypothesis-Driven Experiment Loop
 
@@ -110,10 +110,10 @@ Execute the test. Use bash/code tools as needed. Report what you are doing as yo
 #### Step 4: Evaluate and Report
 
 For each success criterion, report PASS or FAIL with evidence.
-For each assumption, report VALID or INVALID with evidence.
+For each assumption, report VALID or INVALID with evidence. After every attempt, save a uniquely numbered report in `<workspace>/.poc/<run-id>/attempt-<n>.md` (or the user/parent's assigned report directory; use `/tmp` if there is no workspace). Record the intent and criteria, hypothesis, setup/actions, actual evidence and results, unresolved questions, and the evidence-based next experiment or reason for stopping. Preserve previous reports and give their paths to the user. Report files are authorized workflow artifacts, separate from disposable experiment code.
 
 State the verdict clearly:
-- **SUCCESS**: Hypothesis is proven. This approach works. Proceed to Step 6 (Final Report).
+- **SUCCESS**: Hypothesis is supported by the measured evidence. Continue if other requested outcomes or comparisons remain; otherwise proceed to the final report.
 - **FAILURE**: Hypothesis is disproven. Document findings. Proceed to Step 5.
 - **INCONCLUSIVE**: Experiment gave partial results. Not a hard pass or fail. Document what was learned. Decide whether to refine this hypothesis or move to the next.
 - **BLOCKED**: Cannot proceed (missing access, dependency unavailable, etc.). Stop immediately. Report blocker to user. Do not auto-proceed.
@@ -213,10 +213,10 @@ Present a brief summary in chat.
 
 ## Rules
 
-1. **Respect Experiment Authorization**: Establish covered scope and stopping budget before execution; reuse existing authorization and escalate new scope.
+1. **Respect Experiment Authorization**: Establish covered scope and stop conditions before execution; honor explicit user-imposed limits, reuse existing authorization, and escalate new scope.
 2. **Keep Experiments Isolated**: Use `/tmp` for scratch work. No file changes in main workspace unless authorized.
 3. **Document Every Step**: For each hypothesis, state it, run the experiment, and report results to the user. No silent testing.
-4. **Maintain the Findings Log**: Update it after every experiment. It accumulates across all hypotheses and informs the next steps.
+4. **Maintain the Findings Log**: Update it and save an attempt report after every experiment. It accumulates across all hypotheses and informs the next steps.
 5. **Fail Fast**: If an assumption is invalidated, stop the current hypothesis. Don't apply workarounds.
 6. **No Blind Pivoting**: Never re-test a disproven hypothesis without new evidence. When all hypotheses are exhausted, escalate with the full findings log. Do not enter an infinite loop of guessing.
 7. **Keep POC Separate from Production**: Use disposable experiments and measurement checks; record evidence. Return to software-engineering for production changes and required validation.

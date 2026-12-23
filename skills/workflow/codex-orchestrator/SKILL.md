@@ -31,13 +31,13 @@ Choose reviewers from the codebase's actual domain boundaries and affected behav
 
 State the assignment sequence, concurrency, allowed effects, cleanup owner, and budgets briefly. Existing request/ticket authorization covers in-scope dispatch and repairs; do not add routine approval gates. Ask the user only for unresolved material decisions, scope expansion, or effects requiring new authorization. Respect Plan Mode: delegate read-only exploration/planning only, with no implementation, repairs, or experiments.
 
-Defaults: at most two consolidated repair rounds after the initial checks; explicitly assign three experiment attempts to supporting or standalone POC work unless the authorized task specifies another bound. Declare a finite active-work timeout per assignment (default 20 minutes, adjusted before dispatch for task size). Track wall-clock active work using actual time; suspend the execution timeout while waiting for user input. New findings, skill switches, and replacement agents do not reset budgets.
+When intent, acceptance criteria, and authorization are clear, continue evidence-driven in-scope repairs and POC attempts until the required outcomes are met; there is no default round or attempt cap. Honor any explicit user-imposed limit without resetting it on new findings, skill switches, or replacement agents. Declare a finite active-work timeout per assignment (default 20 minutes, adjusted before dispatch for task size); suspend it while waiting for user input. A timed-out assignment is incomplete, not automatic permission to repeat it: assess its evidence and whether a useful, safe continuation is possible.
 
 Include these task-specific adaptations explicitly in worker handoffs when applicable, so generic companion instructions do not create conflicting gates:
 
 - Available ticket/conversation grounding replaces the mandatory intent/design/todo reading sequence when those files do not exist and expectations are complete. Still read existing applicable artifacts and escalate material gaps.
 - An already authorized implementation/bug-fix request covers a minimal in-scope repair. Require the debugging fix proposal and evidence, but do not repeat its Phase 4 approval request when existing user authorization covers the fix. Diagnosis-only authorization does not permit edits.
-- For a POC comparison, success requires results for all requested candidates/criteria, not just the first successful hypothesis. Specify isolated scratch and report destinations in the handoff; the authorized report destination replaces the companion's generic root `POC_FINAL_REPORT.md` location. Budget exhaustion still stops experiments.
+- For a POC comparison, success requires results for all requested candidates/criteria, not just the first successful hypothesis. Specify isolated scratch and report destinations in the handoff; the authorized report destination replaces the companion's generic root `POC_FINAL_REPORT.md` location. Any explicit user-imposed budget still stops experiments.
 
 These adaptations do not waive reproduction, test-first evidence, local-only execution, or authorization for new effects.
 
@@ -66,7 +66,8 @@ Authorized files, effects, and exclusions:
 Applicable workflow adaptations: <grounding, existing repair authorization, POC completion/report location>
 Target identity: <revision and relevant working-tree/build/config identity>
 Resources: <services, ports, fixtures, browser sessions, ownership/cleanup>
-Budget: <active-work timeout, attempts/repair rounds remaining>
+Limits: <active-work timeout, explicit user-imposed attempt/repair limits if any>
+Attempt report destination: <unique local path and prior report paths>
 Return: <role report requirements>; message parent for material questions.
 ```
 
@@ -74,7 +75,7 @@ For an implementation assignment, the initial target may precede edits; issue a 
 
 Use minimal context for independent reviewers/validators to avoid carrying the worker's reasoning as an assumed conclusion. When conversation history is not inherited, include all required user decisions and authorization explicitly. Every supervision correction must cite the requirement or evidence supporting it; routine implementation choices remain with the worker.
 
-Track assignments as pending, running, awaiting input, completed, or interrupted/failed. Wait for completion messages and inspect returned evidence; completion status alone is not PASS. Avoid busy polling and use bounded waits so progress updates and timeouts remain possible. A crash, timeout, missing report, or unsupported success claim is incomplete work. Interrupt on cancellation, unsafe effects, or elapsed timeout. Do not silently restart a failed agent; first account for changes, findings, and remaining budget in the recovery handoff. Verify edits and owned processes have stopped before allowing another writer or freezing the target.
+Track assignments as pending, running, awaiting input, completed, or interrupted/failed. Wait for completion messages and inspect returned evidence; completion status alone is not PASS. Avoid busy polling and use bounded waits so progress updates and timeouts remain possible. A crash, timeout, missing report, or unsupported success claim is incomplete work. Interrupt on cancellation, unsafe effects, or elapsed timeout. Do not silently restart a failed agent; first account for changes, findings, and any explicit remaining limit in the recovery handoff. Verify edits and owned processes have stopped before allowing another writer or freezing the target.
 
 Relay agent questions through the parent. Answer from authorized grounding where possible; ask the user about new material decisions. For `USER INPUT REQUIRED`, preserve the exact safe browser/session and relay the required action without collecting secrets in chat. Keep the assignment waiting, preserve independent safe work, and resume only after confirmation plus the agent's tool verification. Waiting does not consume a repair round or justify respawning.
 
@@ -94,9 +95,9 @@ Read every required report and verify its target, coverage, and evidence. Persis
 
 Maintain stable finding IDs across rounds. Include source/criterion, owner, target, expected/actual behavior or code trigger, reproduction/source evidence, severity/impact, confidence, and disposition. Deduplicate shared causes without losing distinct triggers. Keep optional improvements and unsupported questions separate from confirmed defects. Resolve conflicting evidence through a bounded targeted check on the same target, not a vote or preference for the implementer.
 
-Return confirmed, in-scope defects to a worker with the original grounding, finding IDs, affected regression paths, and remaining budget. Route observed runtime failures through `debugging`; route other supported production corrections through `software-engineering`. Do not weaken criteria/tests just to obtain PASS. Scope expansion, material intent/design conflicts, or blocked prerequisites require clarification, not an automatic repair loop.
+Return confirmed, in-scope defects to a worker with the original grounding, finding IDs, affected regression paths, and any explicit remaining limit. Route observed runtime failures through `debugging`; route other supported production corrections through `software-engineering`. Do not weaken criteria/tests just to obtain PASS. Scope expansion, material intent/design conflicts, or blocked prerequisites require clarification, not an automatic repair loop.
 
-Each dispatch of a consolidated repair batch consumes one round, even if several workers perform it. Complete repairs before freezing again. Require finding-by-finding dispositions, then re-review causes/regression paths and revalidate failures and affected acceptance criteria. Final evidence must apply to the final target; retain prior passes only when their continuing applicability is demonstrated. Otherwise rerun them. Stop at the budget, retaining unresolved evidence rather than resetting the counter.
+Number each consolidated repair dispatch as one round, even if several workers perform it. Complete repairs before freezing again. Require finding-by-finding dispositions, then re-review causes/regression paths and revalidate failures and affected acceptance criteria. After each round save `.codex/orchestration/<run-id>/round-<n>/attempt-report.md` (or the user's chosen run directory): intent/criteria and target, actions, actual evidence and results, unresolved findings, and an evidence-based plan for the next attempt or reason for stopping. Preserve earlier reports and provide their paths to the user. Continue only when evidence supports a useful next in-scope attempt; stop for success, no useful evidence-based next step, blockers, unsafe effects, cancellation, or an explicit limit. Final evidence must apply to the final target; retain prior passes only when their continuing applicability is demonstrated. Otherwise rerun them.
 
 ## 5. Report outcome and cleanup
 

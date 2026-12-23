@@ -1,6 +1,6 @@
 ---
 name: pi-orchestrator
-description: Orchestrates independent pi sessions in supervised sequential or parallel workflows, including bounded implementation and validation loops. Use only when explicitly invoked as /skill:pi-orchestrator.
+description: Orchestrates independent pi sessions in supervised sequential or parallel workflows, including evidence-driven implementation and validation loops. Use only when explicitly invoked as /skill:pi-orchestrator.
 ---
 
 # Pi Orchestrator
@@ -52,7 +52,7 @@ Use this workflow when the approved chain includes implementation and acceptance
 
 #### 1. Establish coverage, owners, and limits
 
-Before the first dispatch, present the full chain, applicable validator roles, local environment, permitted side effects/cleanup, and repair budget. Default to **at most two repair rounds after the initial validation**, unless the user approves a different limit. Each dispatch of consolidated fixes consumes one round; new findings or replacement sessions do not reset the budget. Include a bounded timeout for each worker.
+Before the first dispatch, present the full chain, applicable validator roles, local environment, permitted side effects/cleanup, and any explicit user-imposed repair limit. When intent, acceptance criteria, and authorization are clear, continue evidence-driven in-scope repair rounds until the criteria pass; there is no default round cap. Number each dispatch of consolidated fixes as one round and honor any explicit limit without resetting it for new findings or replacement sessions. Include a bounded timeout for each worker; assess a timeout before any evidence-supported continuation.
 
 Build a shared alignment matrix with stable criterion IDs and source references to intent, design, and ticket acceptance criteria. Assign every required criterion to a validator; record any non-applicable role explicitly rather than spawning unnecessary workers.
 
@@ -85,7 +85,7 @@ Frozen target: <revision/snapshot, build and environment identity>.
 Safe targets: <approved local URLs/dependencies>; network restrictions: <...>.
 Fixtures/resource ownership: <accounts/data, ports/browser session, permitted mutations, cleanup owner>.
 Remote exception: none, or <the user's explicit safe procedure and limits>.
-Budget: <worker timeout, bounded requests/retries>; parent repair rounds remaining: <N>.
+Limits: <worker timeout, bounded requests/retries, explicit user-imposed repair limit if any>.
 Report: <absolute .pi/msp/<run-id>/round-<n>/<role>-validation.md path>.
 Return a criterion matrix with PASS/FAIL/BLOCKED/UNVERIFIED, actual tool evidence,
 expected/actual results, reproducible findings with stable IDs, and cleanup state.
@@ -108,17 +108,19 @@ Investigate conflicting frontend/backend results against the same target with a 
 
 #### 5. Dispatch targeted repairs, then revalidate
 
-If confirmed failures are within the approved implementation scope and budget remains, send the implementation worker the consolidated findings, original grounding material, affected regression paths, and remaining budget. Require the worker to read [Software Engineering](../software-engineering/SKILL.md), follow its test-first requirements for production behavior fixes, make minimal fixes, and return an ID-by-ID disposition with changed files and actual test results. Do not allow validators to fix the code or implementations to rewrite criteria solely to obtain PASS.
+If confirmed failures are within approved scope and evidence supports a useful next repair, send the implementation worker the consolidated findings, original grounding material, affected regression paths, and any explicit remaining limit. Require the worker to read [Software Engineering](../software-engineering/SKILL.md), follow its test-first requirements for production behavior fixes, make minimal fixes, and return an ID-by-ID disposition with changed files and actual test results. Do not allow validators to fix the code or implementations to rewrite criteria solely to obtain PASS.
 
 Serialize repairs in a shared workspace; parallel implementation requires separately approved independent ownership/workspaces. Wait for all repairs to finish before validating again. Freeze the new target, rebuild/restart affected local services safely, and dispatch validators again with the prior feedback and repair summary. Retest original failures, affected regression paths, and cross-layer contracts. Do not carry forward stale passes: every required criterion needs evidence applicable to the final target, rerunning checks where target/configuration/fixtures changed or applicability cannot be demonstrated.
+
+After each repair round, save `.pi/msp/<run-id>/round-<n>/attempt-report.md` with the intent/criteria and target, actions, actual results and evidence, unresolved findings, and an evidence-based next-attempt plan or reason for stopping. Preserve prior reports and give the user their paths. Do not start another round without a useful evidence-supported plan.
 
 #### 6. Stop and hand off truthfully
 
 - **PASS:** Every required in-scope criterion has valid PASS evidence for the final target, including assigned cross-layer checks, and no required worker/report is missing.
-- **FAIL:** Confirmed failures remain when the repair budget is exhausted or repairs cannot proceed within scope. Return unresolved IDs and evidence; ask for authorization before another round or expanded work.
+- **FAIL:** Confirmed failures remain and repairs cannot usefully or safely proceed, or an explicit user-imposed limit is exhausted. Return unresolved IDs and evidence; ask for authorization before expanded work or exceeding an explicit limit.
 - **INCOMPLETE:** Required criteria are BLOCKED/UNVERIFIED, evidence is conflicting/stale, or a worker failed without a conclusive result. Include any confirmed failures rather than hiding them.
 
-Stop on user cancellation or unsafe effects immediately. Do not silently respawn workers or extend the repair budget. Retain round reports, provide final per-criterion status and finding dispositions, and clean up only processes/fixtures owned by the workflow. Never claim implementation completion is validated merely because implementation tests pass.
+Stop on user cancellation or unsafe effects immediately. Stop and report blockers or lack of a useful evidence-based next attempt. Do not silently respawn workers or exceed an explicit user-imposed limit. Retain round reports, provide final per-criterion status and finding dispositions, and clean up only processes/fixtures owned by the workflow. Never claim implementation completion is validated merely because implementation tests pass.
 
 ---
 
@@ -240,7 +242,7 @@ At the end of dispatch/pipeline setup, print:
 - Run manifest path, parent/worker Pi transcript paths, terminal log paths, and expected sentinel files; explicitly list missing or unverified records.
 - Grounding artifacts loaded (intent.md, design suite, tickets, todo.md) with their paths; flag any that were missing.
 - Summary of the context being passed between agents.
-- For implementation–validation loops: criterion/role ownership, frozen target, approved local resources, repair budget and current round, validator/consolidated report paths, unresolved finding IDs, and final PASS/FAIL/INCOMPLETE verdict when finished.
+- For implementation–validation loops: criterion/role ownership, frozen target, approved local resources, any explicit repair limit and current round, attempt/validator/consolidated report paths, unresolved finding IDs, and final PASS/FAIL/INCOMPLETE verdict when finished.
 
 ## Safety Rules
 
@@ -248,8 +250,8 @@ At the end of dispatch/pipeline setup, print:
 - **No Auto-Approval**: Always review plans via the Supervision Loop.
 - **Environment Integrity**: Always use absolute paths and login shells (`zsh -l`).
 - **Truthful Handoffs**: Do not hallucinate decisions or results; synthesize only what is supported by the sub-agent's logs, saved reports, and referenced artifacts. Distinguish reported claims from verified tool evidence.
-- **User Approval**: Present the full sequential chain to the user before starting the first agent, including validator roles, any proposed parallelism, and the repair budget.
+- **User Approval**: Present the full sequential chain to the user before starting the first agent, including validator roles, any proposed parallelism, and any explicit repair limit.
 - **Private Records**: Keep run records local and private, exclude `.pi/msp/` from Git, and never automatically upload logs or edit agent/skill instructions from retrospective findings. Stop logging only on owned panes and preserve the files after cleanup.
 - **Validation Isolation**: No implementation edits while validators are checking a frozen target; isolate mutable test resources or serialize checks.
 - **Local-Only Validation**: Enforce the validator safety gate for every worker; only the user's explicit safe testing procedure can permit remote validation.
-- **Bounded Feedback**: Consolidate evidence before dispatching fixes; never reset the repair budget on new findings or worker replacement, or treat missing validation as success.
+- **Evidence-Driven Feedback**: Save each attempt report and base the next repair on evidence; honor explicit limits without resetting them on new findings or worker replacement. Never treat missing validation as success.

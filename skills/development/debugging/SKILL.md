@@ -25,7 +25,7 @@ Do NOT activate this skill for:
 ## Scope, Safety, and User Input
 
 - Read project instructions and the incident report supplied in a file, ticket, validator feedback, or conversation. Use relevant intent/design/API contracts to confirm expected behavior; if the report conflicts with them or omits material details, ask rather than silently inventing a requirement. Keep debugging scoped to the reported incident, not a full acceptance audit.
-- Before execution, state the reproduction plan, target, tools, test data, permitted mutations, and cleanup. Use the existing authorization when it covers this scope; ask before scope expansion, source instrumentation, or consequential side effects. During delegated debugging, honor the parent's diagnostic/repair budget and timeouts; new hypotheses or replacement workers do not reset them. Stop on cancellation, unsafe effects, or exhaustion of the approved budget.
+- Before execution, state the reproduction plan, target, tools, test data, permitted mutations, and cleanup. Use the existing authorization when it covers this scope; ask before scope expansion, source instrumentation, or consequential side effects. During delegated debugging, honor parent timeouts and explicit user-imposed diagnostic/repair limits; new hypotheses or replacement workers do not reset explicit limits. When intent and expected behavior are clear, there is no default attempt cap: continue useful evidence-supported work within scope. Stop on cancellation, unsafe effects, or exhaustion of an explicit limit.
 - Apply the **local-only safety gate** before starting services, tests, browser navigation, or requests. Verify the app and its databases, queues, proxies, redirects, authentication, webhooks, analytics, and other dependencies are isolated local resources. Loopback URLs alone do not prove safety; local tunnels/proxies to remote systems count as remote testing. Inspect scripts/configuration without disclosing secrets, use disposable fixtures, and block unapproved outbound browser requests. If external effects cannot be ruled out or safely blocked, stop the affected check.
 - Do not probe remote targets, including read-only endpoints, unless the **user** explicitly supplies the target and a safe testing procedure covering permitted operations, test accounts/data, safeguards, limits, and cleanup. An incident's production URL, available credentials, a staging label, or delegated request is not sufficient. Manual login does not waive this restriction. Bound request counts, retries, and timeouts; do not perform destructive actions, migrations, load tests, real payments/messages, or use production data without explicit scope and safeguards.
 - If browser reproduction needs login, MFA, CAPTCHA, or other user-specific input, emit **USER INPUT REQUIRED** and pause affected actions. Tell the user the incident ID, safe URL, exact browser tab/session, fields/actions to complete, and to reply “done”. Ask them to enter sensitive values directly in the browser, never in chat; do not guess credentials, bypass authentication, or persist secrets in screenshots, DOM dumps, or logs. If manual access is unavailable, ask for a safe way to expose the controlled browser rather than assuming a separate browser shares its session.
@@ -124,15 +124,15 @@ After generating a new or refined hypothesis:
 - Add it to the findings log with its rationale.
 - Return to Step 2 (state, design diagnostic, run, evaluate).
 
-**Continue testing evidence-supported hypotheses only within the authorized scope and diagnostic/repair budget.** Each round should add useful information; user-input waits, safety gates, and stop conditions take precedence.
+**Continue testing evidence-supported hypotheses only within authorized scope and any explicit diagnostic/repair limit.** Each round should add useful information; user-input waits, safety gates, and stop conditions take precedence.
 
 #### Step 4: Escalation (last resort, not default)
 
-Do not escalate merely because the initial hypothesis list is exhausted if evidence supports another useful diagnostic within scope and budget. Escalate when:
+Do not escalate merely because the initial hypothesis list is exhausted if evidence supports another useful diagnostic within scope and any explicit limit. Escalate when:
 
 1. Available findings no longer support a useful, testable diagnostic, OR
 2. Required context, user input, tools, permission, or a safe environment is missing, OR
-3. The parent/user's budget is exhausted or further work would expand the approved scope.
+3. An explicit user-imposed limit is exhausted or further work would expand the approved scope.
 
 When escalating:
 1. **Do NOT keep guessing blindly.** This leads to infinite loops.
@@ -161,13 +161,13 @@ Throughout Phase 3, remember: the first line of a stack trace is often the sympt
 2. Record the new revision/working-tree/build identity, remove your own temporary instrumentation, and rebuild/restart affected approved local services as needed. Immediately replay the exact Phase 2 scenario with the same fixture and assertions using the original browser/API/runtime tools. Do not substitute a unit-test pass for the live behavior that originally failed.
 3. Evaluate the result against the incident comparison table:
    - **If expected behavior is observed and the reported failure is absent**: Run affected regression tests and relevant cross-layer/error paths. Mark **VERIFIED RESOLVED** only with fresh tool evidence for the corrected target; absence of an exception alone is not sufficient.
-   - **If the error persists or output remains wrong**: Record expected/actual results and return to Phase 3, subject to the approved budget. A failed fix is evidence that the causal explanation or correction may be incomplete, not automatically proof that every part of the hypothesis is false. Reassess before proposing another fix.
+   - **If the error persists or output remains wrong**: Record expected/actual results and return to Phase 3, subject to any explicit limit. A failed fix is evidence that the causal explanation or correction may be incomplete, not automatically proof that every part of the hypothesis is false. Reassess before proposing another fix.
    - **If replay is blocked or inconclusive**: State that the fix is unverified and what prevents verification. Do not claim resolution or start blind repairs.
-4. Continue the analysis → approved fix → tool verification loop only within the authorized scope and budget. Stop on success, blockers, cancellation, unsafe effects, or exhausted budget; never extend a parent's repair limit automatically.
+4. After each repair attempt, save a uniquely numbered report under the parent-assigned run directory or `<workspace>/.debugging/<run-id>/attempt-<n>.md`: incident/expected behavior, changes, actual replay and regression evidence, unresolved issues, and an evidence-based next plan or reason for stopping. Preserve reports and provide their paths. Continue the analysis → approved fix → tool verification loop only while evidence supports a useful next attempt within authorized scope. Stop on success, blockers, cancellation, unsafe effects, no useful evidence-based next step, or an explicit limit; never extend such a limit automatically.
 
 ### Final Incident Handoff
 
-Return the incident source/IDs, original and corrected target identities, comparison table, reproduction steps and actual tool results, root-cause evidence, changed files, regression results, and any NOT REPRODUCED/BLOCKED/INCONCLUSIVE or unverified outcomes. Separate reported claims, manual user actions, diagnostics, and verified behavior. Include cleanup performed and anything left running; stop only your own processes and remove only your own disposable fixtures when authorized. Persist a report only when requested or required by the handoff.
+Return the incident source/IDs, original and corrected target identities, comparison table, reproduction steps and actual tool results, root-cause evidence, changed files, regression results, and any NOT REPRODUCED/BLOCKED/INCONCLUSIVE or unverified outcomes. Separate reported claims, manual user actions, diagnostics, and verified behavior. Include cleanup performed and anything left running; stop only your own processes and remove only your own disposable fixtures when authorized. Persist the per-attempt reports above; persist a separate final report only when requested or required by the handoff.
 
 ## Rules
 
@@ -193,7 +193,7 @@ Return the incident source/IDs, original and corrected target identities, compar
 5. **Be Autonomous, Not Needy**
    - When the original hypothesis list is exhausted, generate new hypotheses from findings (REFINE, COMBINE, PIVOT, DEEPEN, RE-RANK) before escalating to the user.
    - Escalation is a last resort, not a default. The agent should keep making progress through multiple rounds of hypothesis generation.
-   - Escalate sooner for missing authorization, user input, unsafe effects, blockers, or an exhausted parent/user budget. Otherwise escalate when the findings no longer support a useful diagnostic; never keep generating hypotheses to evade a stop condition.
+   - Escalate sooner for missing authorization, user input, unsafe effects, blockers, or an exhausted explicit user-imposed limit. Otherwise escalate when the findings no longer support a useful diagnostic; never keep generating hypotheses to evade a stop condition.
 
 ## Example Workflow
 
