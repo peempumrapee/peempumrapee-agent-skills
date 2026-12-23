@@ -1,6 +1,6 @@
 ---
 name: codex-orchestrator
-description: Coordinate Codex sub-agents for ticket implementation, debugging, feasibility experiments, acceptance validation, and domain-focused code review. Use for delegated engineering workflows or when explicitly asked to orchestrate workers, validators, and reviewers.
+description: Coordinate Codex sub-agents for implementation, debugging, feasibility experiments, acceptance validation, and domain-focused code review. Use for delegated engineering workflows or when explicitly asked to orchestrate workers, validators, and reviewers.
 ---
 
 # Codex Orchestrator
@@ -35,7 +35,7 @@ When intent, acceptance criteria, and authorization are clear, continue evidence
 
 Include these task-specific adaptations explicitly in worker handoffs when applicable, so generic companion instructions do not create conflicting gates:
 
-- Available ticket/conversation grounding replaces the mandatory intent/design/todo reading sequence when those files do not exist and expectations are complete. Still read existing applicable artifacts and escalate material gaps.
+- The authorized request or conversation can ground work when intent/design/todo artifacts do not exist and expectations are complete. Read applicable existing artifacts and supplied tickets; escalate material gaps.
 - An already authorized implementation/bug-fix request covers a minimal in-scope repair. Require the debugging fix proposal and evidence, but do not repeat its Phase 4 approval request when existing user authorization covers the fix. Diagnosis-only authorization does not permit edits.
 - For a POC comparison, success requires results for all requested candidates/criteria, not just the first successful hypothesis. Specify isolated scratch and report destinations in the handoff; the authorized report destination replaces the companion's generic root `POC_FINAL_REPORT.md` location. Any explicit user-imposed budget still stops experiments.
 
@@ -59,7 +59,7 @@ Assignment ID / role / objective:
 Read role reference: <absolute path>
 Read companion skill: <absolute path>
 Workspace and applicable project instructions:
-Grounding: <ticket/conversation and available intent/design sections>
+Grounding: <authorized request and available intent/design/todo or supplied ticket sections>
 Assigned criteria or incidents: <IDs, expected outcomes, sources>
 Dependencies and prior handoff: <verified results, decisions, gaps>
 Authorized files, effects, and exclusions:

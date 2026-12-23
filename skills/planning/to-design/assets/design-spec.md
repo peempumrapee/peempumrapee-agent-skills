@@ -1,6 +1,6 @@
 # <Design name>
 
-Status: Draft / Ready for ticketing
+Status: Draft / Ready for implementation
 
 ## Problem and goals
 
@@ -20,15 +20,15 @@ For each key use case, describe the actor, trigger, preconditions, successful ou
 
 ## Architecture
 
-Describe existing and proposed components, responsibilities, boundaries, and data flow. Include a Mermaid architecture diagram using the actual component names.
+Describe existing and proposed components, responsibilities, boundaries, and data flow. Include a diagram only when it clarifies the design.
 
 ## Interaction sequences
 
-Include Mermaid sequence diagrams for the key use cases. Explain important failure paths and resulting state.
+Describe key flows and important failure paths. Add sequence diagrams only when useful.
 
 ## API specification
 
-When applicable, specify operations, request/response shapes and examples, authentication/authorization, and errors. Reference authoritative existing contracts. Otherwise state why this section is inapplicable.
+When applicable, specify operations, request/response shapes and examples, authentication/authorization, and errors. Reference authoritative existing contracts. Omit this section when inapplicable.
 
 ## Additional design details
 

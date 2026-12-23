@@ -5,7 +5,7 @@ description: Discuss requirements with the user and develop a design specificati
 
 # To Design
 
-Work with the user in the main conversation to turn requirements into a durable design that another session can understand. The primary source of truth for requirements is the `intent.md` file (typically found in `docs/intent/`). If `intent.md` does not exist, the agent should recommend running the `to-intent` skill first.
+Work with the user in the main conversation to turn requirements into a durable design that another session can understand. Use the applicable intent document when it exists; a clear authorized request or conversation can provide the intent without creating a separate file. Ask about material gaps rather than requiring an intent artifact.
 
 ## Ground and discuss
 
@@ -13,7 +13,7 @@ Inspect applicable project instructions, relevant code, existing designs, and do
 
 **Proactive Clarification Phase:**
 Do not move to the "Produce the spec" phase until all critical ambiguities are resolved. Act as a critical architect and perform a **Gap Analysis**:
-- Compare the `intent.md` against the current codebase.
+- Compare the documented or conversational intent against the current codebase.
 - Identify "hidden" dependencies or potential breaking changes.
 - Surface contradictions between the requested feature and existing architecture.
 - Ask focused, high-impact questions that force the user to define edge cases, failure modes, and security constraints.
@@ -26,21 +26,12 @@ Collect relevant grill-me or grill-with-docs conclusions, glossary entries, ADRs
 
 ## Produce the spec
 
-Instead of a single monolithic document, decompose the design into a set of atomic artifacts stored in a dedicated directory. This ensures clarity and easier maintenance. Produce the following files as needed:
-
-- **`overview.md`**: Problem statement, goals, scope, exclusions, and high-level success criteria.
-- **`architecture.md`**: Proposed architecture, component responsibilities, chosen tech stack, and a Mermaid architecture or ER diagram.
-- **`interactions.md`**: Mermaid sequence diagrams, activity diagrams, and key behavioral flows (including failure paths).
-- **`deployment.md`**: (Produce only if deployment architecture is not yet documented in the project or if this feature introduces material changes to the infrastructure). Include deployment architecture, infrastructure requirements, environment configuration (dev/staging/prod), network flow, and a Mermaid deployment diagram.
-- **`api.md`**: Detailed API contracts, endpoints, inputs/outputs, auth, and error codes.
-- **`validation.md`**: Detailed success criteria, DoD (Definition of Done), and validation scenarios.
-
-Scale detail to the requirement. For a genuinely inapplicable diagram or section, state why in the `overview.md` rather than fabricating components. Keep diagrams, API examples, and prose consistent across files. Use stable identifiers so tickets can cite specific files and sections. Distinguish accepted choices from proposed alternatives.
+Default to one concise `design.md` containing the problem, goals and exclusions, decisions, relevant behavior and failure paths, and observable success criteria/validation. Add architecture, API contracts, deployment details, or diagrams only when they clarify a real requirement. Split the design into multiple files only when size, ownership, or an existing project convention warrants it; keep them consistent. Use stable headings or identifiers for orchestration notes to reference. Distinguish accepted choices from proposed alternatives and record material unresolved decisions without inventing answers.
 
 ## Save and hand off
 
-Honor a user-specified destination or existing project design convention; otherwise create a directory `docs/designs/[YYYYMMDD-HHMM]_[name]/` in the target project and save the atomic artifacts within it. Reuse the same directory when revising a design, preserving unrelated content. Do not write project artifacts into the skill installation directory. If the target project is ambiguous, establish it before saving.
+Honor a user-specified destination or existing project design convention; otherwise save `docs/designs/[YYYYMMDD-HHMM]_[name]/design.md` in the target project. Revise the existing design in place when requirements or decisions change; preserve unrelated content and record material changes or unresolved questions. Do not write project artifacts into the skill installation directory. If the target project is ambiguous, establish it before saving.
 
 In Plan Mode, keep the draft in the conversation and report its intended destination; write files only when the active mode permits. If asked for an in-chat output only, honor that choice.
 
-Before handing off, check requirement coverage, diagram consistency, and unresolved decisions. Return the spec link and any blockers. The user can request `$to-ticket` to turn the design into work. This skill creates design artifacts; it does not start implementation, dispatch workers, or publish to a tracker. Existing domain-modeling, research, and prototype workflows may support a concrete need, but are not prerequisites.
+Before handing off, check requirement coverage, consistency, and unresolved decisions. Return the spec link and any blockers. For orchestrated execution, the user can request `to-todo` to prepare or update concise orchestration notes; small clear tasks need no separate notes. This skill creates design artifacts; it does not start implementation, dispatch workers, or publish to a tracker. Existing domain-modeling, research, and prototype workflows may support a concrete need, but are not prerequisites.

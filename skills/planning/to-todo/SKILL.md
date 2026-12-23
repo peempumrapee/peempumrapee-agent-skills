@@ -1,40 +1,16 @@
 ---
 name: to-todo
-description: Maintain a todo.md file to track actionable items from designs, tickets, or discussions.
+description: Create or update concise todo.md handoff notes for an orchestrator executing a design or authorized request.
 ---
 
 # To-Todo
 
-## Purpose
+Prepare `todo.md` as working notes for an orchestrator, not a ticket system or general project tracker. The applicable design or authorized request is the source of truth for requirements and decisions; do not duplicate the full specification. Existing tickets may be used as input when supplied, but creating or syncing tickets is not required. A small, clear task does not need a separate todo.
 
-Maintain a central `todo.md` file in the project root to track pending actionable items derived from designs, tickets, or general discussions. In the standard engineering pipeline, `to-todo` is the final synchronization point that converts implementation tickets into a sequential checklist for the worker.
+## Prepare or update the handoff
 
-## Workflow
-
-### 1. Extraction
-When reviewing a design specification (from `to-design`), a set of implementation tickets (from `to-ticket`), or a conversation with the user, identify specific, concrete tasks that need to be completed.
-
-### 2. Updating `todo.md`
-- **Initialization**: If `todo.md` does not exist in the project root, create it.
-- **Adding Tasks**: Append new tasks using the Markdown checklist format:
-  `- [ ] Task description (Ref: #ticket-id, design-section, or conversation-date)`
-- **Organization**: As the list grows, organize tasks by:
-  - **Priority**: (High/Medium/Low)
-  - **Category**: (e.g., Frontend, Backend, Docs, Tests)
-  - **Status**: (Pending, In Progress, Blocked)
-- **Avoid Duplicates**: Check if a similar task already exists before adding a new one.
-
-### 3. Tracking and Completion
-- **Progress**: Mark tasks as `- [x]` once the work is implemented and verified.
-- **Updates**: If a task's scope changes based on new information, update the description in `todo.md`.
-- **Syncing**: Periodically cross-reference `todo.md` with the project's official issue tracker or design docs to ensure alignment.
-
-### 4. Maintenance
-- **Archiving**: Move completed tasks to a `## Completed` section at the bottom of the file.
-- **Pruning**: Remove obsolete tasks that are no longer relevant due to design changes.
-
-## Guidelines
-- **Actionable**: Ensure every item starts with a verb and describes a clear outcome.
-- **Traceable**: Always include a reference to where the task came from.
-- **Concise**: Keep descriptions brief; use the reference for detailed context.
-- **Visible**: Mention the update to `todo.md` in your summary when you've added or completed tasks.
+1. Read the applicable design, intent, user request, project instructions, and existing todo when available. If the target or material requirements are ambiguous, ask rather than inventing them. A clear request can substitute for missing artifacts.
+2. Honor the user's path or project convention; otherwise use `todo.md` at the target project root. In Plan Mode, draft in conversation and defer writes.
+3. Record only what the orchestrator needs: a link to the source, ordered actionable work items and dependencies, relevant design sections and acceptance criteria, current status, blockers, and essential handoff notes. Keep items concise and independently verifiable; assign stable identifiers when useful. Identify unresolved decisions rather than making them up.
+4. When the design or execution state changes, revise the existing notes in place. Preserve unrelated content and meaningful completion evidence; mark affected completed work for revalidation when needed. Do not silently erase blockers or progress.
+5. Check that the orchestrator can trace each in-scope outcome to its source and identify ready work, dependencies, and blockers. Report the path and any gaps. Preparing notes does not dispatch workers or authorize execution.

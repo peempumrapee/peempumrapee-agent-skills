@@ -7,7 +7,7 @@ Personal coding-agent skills for @peempumrapee's work, supporting both [Pi](http
 ```text
 skills/
 ├── development/   # debugging, proof-of-concept, software-engineering
-├── planning/      # describe, to-design, to-intent, to-ticket, to-todo
+├── planning/      # describe, to-design, to-intent, to-todo
 ├── reviewing/     # review, validator, retro
 ├── productivity/  # second-brain
 └── workflow/      # codex-orchestrator, pi-orchestrator, sdlc-guide
@@ -22,8 +22,7 @@ Pi and Codex discover skill files recursively, so skills may be grouped in these
 - `describe` — concise project overviews for codebase orientation and documentation
 - `to-intent` — interview-driven intent documents covering goals, constraints, and anti-goals
 - `to-design` — design specifications, diagrams, and API contracts
-- `to-ticket` — dependency-aware implementation tickets with acceptance criteria
-- `to-todo` — actionable task tracking in `todo.md`
+- `to-todo` — concise orchestration handoff notes in `todo.md`
 
 ### Development — `skills/development/`
 
@@ -61,13 +60,13 @@ intent → design → planning → implementation → review → release
 | Stage | Skills to use | Main outputs | Ready to advance when |
 | --- | --- | --- | --- |
 | **Intent** — define what and why | `to-intent`; `describe` for codebase context | Intent document under `docs/intent/` with goals, constraints, non-goals, and success measures | Intent is documented and must-have requirement questions are resolved |
-| **Design** — define how it should work | `to-design` | Design suite under `docs/designs/<feature>/`, including architecture, interactions, and relevant API contracts | In-scope requirements are covered and critical design ambiguities are resolved |
-| **Planning** — create executable tasks | `to-ticket`, then `to-todo` | Dependency-ordered tickets under the project's ticket location, acceptance criteria, and `todo.md` | Requirements map to tickets, decision blockers are resolved, and the user approves the ticket set |
-| **Implementation** — build and validate | `software-engineering`; `validator` for acceptance checks; `debugging` for failures; `proof-of-concept` for bounded feasibility tests; explicitly invoke an orchestrator for supervised execution | Code, validation evidence, updated tickets/checklist, and design deviation notes | Tickets are complete or explicitly descoped, and required validation passes |
+| **Design** — define how it should work | `to-design` | A concise design document; diagrams or additional files where useful | In-scope requirements are covered and critical design ambiguities are resolved |
+| **Planning** — prepare orchestration if useful | `to-todo` | Optional `todo.md` with ordered work, dependencies, criteria links, blockers, and handoffs | Authorized outcomes are clear and notes identify ready work and blockers |
+| **Implementation** — build and validate | `software-engineering`; `validator` for acceptance checks; `debugging` for failures; `proof-of-concept` for feasibility tests; explicitly invoke an orchestrator for supervised execution | Code, validation evidence, updated orchestration notes if used, and design deviation notes | Required work is complete or explicitly descoped, and required validation passes |
 | **Review** — verify against intent and design | `review` | Review verdict and evidence-backed findings | No unresolved critical findings remain |
 | **Release** — ship verified work | Follow the project's release checklist | Changelog, version/tag or published artifact, and release notes | The release checklist is complete and the artifact is published or tagged |
 
-POCs provide evidence, not a substitute for verified production implementation.
+For a small, clear task, proceed directly to implementation without creating separate intent, design, or todo artifacts. Existing tickets remain valid inputs when supplied. POCs provide evidence, not a substitute for verified production implementation.
 
 ### Acceptance validation
 
@@ -86,15 +85,45 @@ Unlike read-only `review`, `validator` executes behavioral checks. Explicitly in
 `pi-orchestrator` or `codex-orchestrator` to coordinate supervised work. See the
 [validator skill](skills/reviewing/validator/SKILL.md).
 
+### Orchestrated repair and experiment loops
+
+When intent, acceptance criteria, and authorization are clear, an orchestrator can
+continue evidence-driven, in-scope repairs until the required outcomes are validated.
+There is **no default cap on repair rounds or POC attempts**; explicit user limits
+still apply. Each next attempt must have a useful plan based on the previous evidence,
+not a blind retry. A timeout, crash, or missing report is incomplete work, not an
+automatic success or reason to silently restart a worker.
+
+For implementation with acceptance validation, the loop is:
+
+1. Implement, freeze the target, and independently validate the assigned criteria.
+2. Consolidate confirmed findings, make targeted repairs, freeze the new target, and
+   revalidate affected criteria and regressions.
+3. Save a report after every repair round and use its evidence to plan the next one.
+   Preserve earlier reports so progress and unresolved findings remain inspectable.
+
+The default round-report paths are:
+
+- Pi: `.pi/msp/<run-id>/round-<n>/attempt-report.md`
+- Codex: `.codex/orchestration/<run-id>/round-<n>/attempt-report.md`
+
+Reports include the target and criteria, actions, actual results and evidence,
+unresolved findings, and the next evidence-based plan or reason for stopping. POC
+attempts also save individual reports under `.poc/<run-id>/attempt-<n>.md`, unless
+the user or parent assigns another location.
+
+The loop stops when the required outcomes pass, or when cancellation, unsafe effects,
+a blocker, an explicit limit, or the absence of a useful evidence-based next step
+prevents continuation. Scope expansion and missing authorization require clarification.
+Worker timeouts and local-only validation safeguards still apply; an unfinished or
+unverified outcome is reported rather than presented as complete.
+
 ### Transitions and tracking
 
-- Rejected reviews return to **planning → implementation** for ticket-level fixes,
-  or to **design** for systemic issues.
-- Design gaps return to **design**; changed requirements return to **intent**.
-- Bugs found before a release is final return to **implementation** with a fix ticket.
-- `sdlc-guide` tracks state, history, and artifact paths in `docs/sdlc/state.json`.
-  It checks exit criteria and obtains confirmation before advancing. Artifacts are the
-  source of truth; skipping design/planning requires an explicit recorded waiver.
+- Rejected reviews return to **implementation** for targeted fixes, or to **design** for systemic issues.
+- Design gaps return to **design**; changed requirements return to **intent** when needed. Update existing artifacts in place.
+- Bugs found before a release is final return to **implementation**.
+- `sdlc-guide` can track state, history, and artifact paths in `docs/sdlc/state.json` when requested or already in use. Tracking and stage waivers are not required for small, clear tasks.
 
 See the [SDLC guide](skills/workflow/sdlc-guide/SKILL.md) and
 [full state machine](skills/workflow/sdlc-guide/references/state-machine.md) for details.

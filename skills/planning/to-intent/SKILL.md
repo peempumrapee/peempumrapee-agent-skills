@@ -5,7 +5,7 @@ description: Guide the user through an interactive interview to define the objec
 
 # To Intent Skill
 
-The To Intent skill is the entry point for all new feature requests, bug fixes, or architectural changes. Its purpose is to transform a vague user request into a rigorous, unambiguous `intent.md` file. This prevents "agent drift" and ensures that subsequent design and implementation phases are grounded in a clear mission.
+Use To Intent when the user wants to define or revise the objective, constraints, and success criteria of a feature, fix, or architectural change. Its purpose is to turn the request into a clear intent document. This prevents "agent drift" and ensures that subsequent design and implementation phases are grounded in a clear mission.
 
 ## Goal
 Generate a high-quality `intent.md` file that serves as the "North Star" for the entire feature lifecycle.
@@ -13,7 +13,7 @@ Generate a high-quality `intent.md` file that serves as the "North Star" for the
 ## Process
 
 ### 1. Interactive Consulting (The Interview)
-Do not simply write the file based on the initial prompt. Instead, act as a senior product manager/architect and interview the user to fill in the gaps. Ask about:
+Use the request and existing project context first. Ask focused questions only where material gaps remain; when the intent is already clear, draft it directly without a mandatory interview. Consider:
 - **The Core Objective:** What is the single most important outcome of this work?
 - **The Rationale:** Why is this being done? What is the problem it solves?
 - **Constraints:** Are there technical, business, or time constraints? (e.g., "must use X library", "cannot change Y API").
@@ -21,10 +21,10 @@ Do not simply write the file based on the initial prompt. Instead, act as a seni
 - **Definition of Done (DoD):** What are the specific, measurable conditions that must be true for this task to be considered complete?
 
 ### 2. Draft & Refine
-Present a draft of the `intent.md` to the user. Ask: *"I have captured the following intent. Did I miss any edge cases, constraints, or anti-goals?"*
+Draft the intent from established facts and decisions. Surface unresolved material questions; do not require a separate confirmation round when the user has already provided clear authorization and requirements.
 
 ### 3. Finalize `intent.md`
-Write the finalized content to `docs/intent/[YYYYMMDD-HHMM]_[feature-name].md`. Ensure the directory exists before writing.
+Honor the user's destination or project convention; otherwise write `docs/intent/[YYYYMMDD-HHMM]_[feature-name].md`. When revising, update the existing intent in place and preserve unrelated content. In Plan Mode or when asked for chat-only output, defer writing.
 
 ## `intent.md` Template
 The output file must follow this structure:
@@ -53,6 +53,4 @@ The output file must follow this structure:
 ---
 
 ## Next Steps (The Hand-off)
-Once `intent.md` is finalized, the To Intent skill must guide the user to the next phase:
-1. Suggest running `pi describe` to map the intent against the current codebase.
-2. Suggest running `pi to-design` to create the `DESIGN.md` based on the `intent.md`.
+Return the intent path and unresolved questions. Suggest `to-design` when design is useful; a small, clear task can proceed directly to implementation without mandatory design or orchestration notes.

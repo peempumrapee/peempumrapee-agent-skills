@@ -46,7 +46,7 @@ Spawn all approved sessions simultaneously. Use only for independent tasks when 
 
 ### Implementation–Validation Feedback Loop
 
-Use this workflow when the approved chain includes implementation and acceptance validation. Read [Validator](../validator/SKILL.md) before planning or dispatching validation. Resolve the skill path to an absolute path and require every validator worker to read it. Keep read-only `review` separate: review findings may support the handoff but cannot replace executed behavioral validation.
+Use this workflow when the approved chain includes implementation and acceptance validation. Read [Validator](../../reviewing/validator/SKILL.md) before planning or dispatching validation. Resolve the skill path to an absolute path and require every validator worker to read it. Keep read-only `review` separate: review findings may support the handoff but cannot replace executed behavioral validation.
 
 **Approved chain:** Implementation → freeze target → frontend/backend validation → gather feedback → targeted implementation repairs → freeze new target → revalidation.
 
@@ -54,7 +54,7 @@ Use this workflow when the approved chain includes implementation and acceptance
 
 Before the first dispatch, present the full chain, applicable validator roles, local environment, permitted side effects/cleanup, and any explicit user-imposed repair limit. When intent, acceptance criteria, and authorization are clear, continue evidence-driven in-scope repair rounds until the criteria pass; there is no default round cap. Number each dispatch of consolidated fixes as one round and honor any explicit limit without resetting it for new findings or replacement sessions. Include a bounded timeout for each worker; assess a timeout before any evidence-supported continuation.
 
-Build a shared alignment matrix with stable criterion IDs and source references to intent, design, and ticket acceptance criteria. Assign every required criterion to a validator; record any non-applicable role explicitly rather than spawning unnecessary workers.
+Build a shared alignment matrix with stable criterion IDs and source references to the authorized request, applicable intent, design, orchestration notes, or existing ticket acceptance criteria. Assign every required criterion to a validator; record any non-applicable role explicitly rather than spawning unnecessary workers.
 
 | Role | Scope | Required runtime evidence |
 |------|-------|---------------------------|
@@ -79,7 +79,7 @@ Use separate sessions for frontend and backend when both are applicable. Inject 
 ```text
 Read and follow: <absolute validator/SKILL.md path>.
 Role: <frontend | backend | integration>; validate only, do not repair code.
-Artifacts: <absolute intent/design/ticket paths and relevant sections>.
+Grounding: <authorized request and applicable absolute intent/design/todo/ticket paths and relevant sections>.
 Assigned criteria: <stable IDs, expected outcomes, and source references>.
 Frozen target: <revision/snapshot, build and environment identity>.
 Safe targets: <approved local URLs/dependencies>; network restrictions: <...>.
@@ -108,7 +108,7 @@ Investigate conflicting frontend/backend results against the same target with a 
 
 #### 5. Dispatch targeted repairs, then revalidate
 
-If confirmed failures are within approved scope and evidence supports a useful next repair, send the implementation worker the consolidated findings, original grounding material, affected regression paths, and any explicit remaining limit. Require the worker to read [Software Engineering](../software-engineering/SKILL.md), follow its test-first requirements for production behavior fixes, make minimal fixes, and return an ID-by-ID disposition with changed files and actual test results. Do not allow validators to fix the code or implementations to rewrite criteria solely to obtain PASS.
+If confirmed failures are within approved scope and evidence supports a useful next repair, send the implementation worker the consolidated findings, original grounding material, affected regression paths, and any explicit remaining limit. Require the worker to read [Software Engineering](../../development/software-engineering/SKILL.md), follow its test-first requirements for production behavior fixes, make minimal fixes, and return an ID-by-ID disposition with changed files and actual test results. Do not allow validators to fix the code or implementations to rewrite criteria solely to obtain PASS.
 
 Serialize repairs in a shared workspace; parallel implementation requires separately approved independent ownership/workspaces. Wait for all repairs to finish before validating again. Freeze the new target, rebuild/restart affected local services safely, and dispatch validators again with the prior feedback and repair summary. Retest original failures, affected regression paths, and cross-layer contracts. Do not carry forward stale passes: every required criterion needs evidence applicable to the final target, rerunning checks where target/configuration/fixtures changed or applicability cannot be demonstrated.
 
@@ -133,15 +133,15 @@ The Parent Agent must maintain a watchdog state for every active sub-agent:
    tmux capture-pane -t "$SESSION" -p | tail -n 15
    ```
    Only treat the pane as awaiting supervision when its output is **stable across consecutive polls** (e.g., 2–3 polls a few seconds apart) *and* contains a gate signal (`"Proceed?"`, `"Confirm?"`, a proposed `Plan:`, or `"USER INPUT REQUIRED"`). Do not race the model's streaming output — keystrokes sent mid-generation are lost or corrupt the turn.
-2. **Intercept Prompts**: If the captured pane contains `"Proceed?"`, `"Confirm?"`, a proposed `Plan:`, or `"USER INPUT REQUIRED"`, the Parent Agent intercepts. Every intercepted plan is reviewed **against the Grounding Material** (see Prompt Composition & Handoffs): the sub-agent's plan must map to the assigned ticket's objective and acceptance criteria and respect the constraints/anti-goals in `intent.md` — not merely look reasonable in isolation.
+2. **Intercept Prompts**: If the captured pane contains `"Proceed?"`, `"Confirm?"`, a proposed `Plan:`, or `"USER INPUT REQUIRED"`, the Parent Agent intercepts. Every intercepted plan is reviewed **against the Grounding Material** (see Prompt Composition & Handoffs): the sub-agent's plan must map to the assigned objective and acceptance criteria and respect applicable intent constraints and anti-goals — not merely look reasonable in isolation.
    - **TDD Enforcement**: For `software-engineering` tasks, the Parent Agent must verify that the plan starts with "Write a failing test for [behavior]." If it is missing, the Parent Agent must send a correction: *"Your plan is missing the Test-First step. Please start by writing and verifying a failing test for the intended behavior before implementing the change."*
    - **Validator Enforcement**: For `validator` tasks, confirm every assigned criterion maps to a comparison or concrete runtime assertion, the local-only safety gate precedes execution, and the report records the frozen target and actual evidence. Reject plans that repair code, probe unapproved remote environments, or substitute source inspection for behavioral validation.
-3. **Review & Respond** — every response sent to the sub-session must be grounded in the design-stage artifacts. Cite the specific source (file path + section, e.g. `docs/intent/pizza.md#Non-Goals` or the ticket's acceptance criterion) rather than giving an opinionated verdict:
-   - **Correct Plan**: Send approval **after confirming each ticket acceptance criterion maps to a plan step**. If grounded, keep it terse: `tmux send-keys -t "$SESSION" "y — plan covers all acceptance criteria [list them]. Proceed." Enter`.
+3. **Review & Respond** — ground every response in the authorized request or applicable artifacts. Cite the specific source (for example `docs/intent/pizza.md#Non-Goals`, a design criterion, or the user's stated requirement) rather than giving an opinionated verdict:
+   - **Correct Plan**: Send approval **after confirming each assigned acceptance criterion maps to a plan step**. If grounded, keep it terse: `tmux send-keys -t "$SESSION" "y — plan covers all acceptance criteria [list them]. Proceed." Enter`.
    - **Incorrect Plan**: Send a correction that **quotes the violated requirement from the design artifacts** — the intent constraint, the design decision, the acceptance criterion, or the anti-goal the plan breaches — then the required change: `tmux send-keys -t "$SESSION" "No — violates <source §ref>: <quoted requirement>. Instead do [X]." Enter`.
    - **User Browser Input**: For `USER INPUT REQUIRED`, notify the user immediately with the worker's criterion, safe URL, exact browser tab/session, fields/actions to complete (such as entering a local test account email/password and clicking Sign in), and a request to reply “done”. Never ask for secrets in chat or auto-approve the login. Track the worker as awaiting user input, not hung/failed; suspend its execution-time watchdog while waiting without busy-polling, respawning, dispatching repairs, or consuming a repair round. Keep its browser/session available and do not let another worker interfere. After the user's confirmation, relay it to the worker and require browser-tool verification before resuming. If access is unavailable, the user cancels, or the flow is unsafe, preserve a BLOCKED/INCOMPLETE result. Manual input cannot authorize an unapproved remote authentication flow.
-   - **Clarification**: Relay sub-agent questions to the user **together with the relevant design-stage context** (what the ticket/design says about the topic). Send the answer back citing its source: if it comes from an existing artifact, quote it; if it is a genuinely new user decision, mark it as such and note that it should be recorded (via `domain-modeling` / a decision ticket) so later agents inherit it instead of re-deriving it.
-   - **No grounding, no response**: if the relevant artifact is missing or the sub-agent's plan addresses a requirement not covered by any ticket/design, do not improvise — surface the gap to the user first.
+   - **Clarification**: Relay sub-agent questions to the user with the relevant request and design context. Cite the source of the answer; record genuinely new decisions in the existing applicable design or intent when authorized so later agents inherit them.
+   - **No grounding, no response**: if the authorized request and available artifacts do not establish a material requirement, do not improvise — surface the gap to the user first.
 
 ---
 
@@ -151,16 +151,16 @@ The Parent Agent must maintain a watchdog state for every active sub-agent:
 When spawning any agent, always include relevant design-phase context (e.g., "Project Goal: X", "Constraints: Y", "Reference Specs: Z").
 
 ### Grounding Material (required before dispatch and before any supervision response)
-Before dispatching the first agent — and again before answering any gate, question, or plan — the Parent Agent must have the design-stage artifacts in context. These are the outputs of the engineering pipeline skills:
+Before dispatching the first agent and before answering a gate, question, or plan, read the authorized request and applicable existing grounding. A clear request may replace missing artifacts; read supplied existing tickets when relevant, but do not require them. Common sources are:
 
 | Artifact | Source skill | Typical location | Used for |
 |---|---|---|---|
 | `intent.md` | `to-intent` | `docs/intent/` | Objective, rationale, constraints, anti-goals; the benchmark for plan approval |
-| Design suite | `to-design` | `docs/designs/<name>/` (spec, use cases, sequence/architecture diagrams, API contracts) | What the sub-agent's work must conform to |
-| Implementation tickets | `to-ticket` | Issue tracker / local tickets | Per-agent objectives, dependencies, acceptance criteria |
-| `todo.md` | `to-todo` | project root | Current checklist state the chain is executing |
+| Design | `to-design` | `docs/designs/<name>/design.md` or project convention | Decisions, behavior, acceptance criteria |
+| `todo.md` | `to-todo` | project root or supplied path | Ordered orchestration work, dependencies, status, handoffs |
+| Existing tickets | User/project | Issue tracker or local files | Optional supplied objectives, dependencies, criteria |
 
-If these do not exist, do not improvise them: recommend running the corresponding skill (`to-intent` first) before orchestrating, or get the user's explicit go-ahead to proceed ungapped. When a design artifact is outdated relative to what the user says, treat the user's instruction as authoritative and note that the artifact needs updating.
+Do not invent missing artifacts or demand a complete set when the authorized request provides sufficient grounding. Ask about material gaps before affected work. When an artifact is outdated relative to what the user says, treat the user's instruction as authoritative and note that the artifact needs updating.
 
 ### Sentinel Obligation
 Instruct every sub-agent, as part of its injected prompt, to write a sentinel file (`.pi/msp/task-n.done`) upon completion. The parent sequence-gates on it; a sub-agent that never writes it is considered failed or hung. For feedback loops, use unique run/round/role paths, such as `.pi/msp/<run-id>/round-0/frontend.done`, so earlier completion cannot trigger a later round. Save the assigned report before writing the sentinel; include the worker outcome, target identity, and report path in it. FAIL/BLOCKED reports also signal completion. The parent must verify the report rather than treating sentinel existence as PASS.
@@ -168,7 +168,7 @@ Instruct every sub-agent, as part of its injected prompt, to write a sentinel fi
 ### Handoff Injection (Sequential Mode)
 For continuous tasks, the prompt for the next agent must follow this structure:
 ```text
-[Design Context]  <- intent.md constraints + relevant design-suite excerpts + the assigned ticket (objective, acceptance criteria)
+[Grounding]  <- authorized request + applicable intent/design excerpts + assigned todo item or existing ticket, including objective and criteria
 +
 [Handoff Summary from Previous Agent]:
 "The previous agent completed [Task A]. Key decisions made:
@@ -240,13 +240,13 @@ At the end of dispatch/pipeline setup, print:
 - Tmux session name and attach command.
 - Sequence of agents (Parallel vs Sequential).
 - Run manifest path, parent/worker Pi transcript paths, terminal log paths, and expected sentinel files; explicitly list missing or unverified records.
-- Grounding artifacts loaded (intent.md, design suite, tickets, todo.md) with their paths; flag any that were missing.
+- Grounding request and applicable intent, design, todo, or supplied ticket paths; flag material gaps.
 - Summary of the context being passed between agents.
 - For implementation–validation loops: criterion/role ownership, frozen target, approved local resources, any explicit repair limit and current round, attempt/validator/consolidated report paths, unresolved finding IDs, and final PASS/FAIL/INCOMPLETE verdict when finished.
 
 ## Safety Rules
 
-- **Grounded Supervision**: Never approve, correct, or answer a sub-agent without citing the design-stage artifact that justifies the response. If no artifact covers the situation, surface the gap to the user instead of improvising.
+- **Grounded Supervision**: Cite the authorized request or applicable artifact when approving, correcting, or answering a sub-agent. Surface material gaps to the user instead of improvising.
 - **No Auto-Approval**: Always review plans via the Supervision Loop.
 - **Environment Integrity**: Always use absolute paths and login shells (`zsh -l`).
 - **Truthful Handoffs**: Do not hallucinate decisions or results; synthesize only what is supported by the sub-agent's logs, saved reports, and referenced artifacts. Distinguish reported claims from verified tool evidence.

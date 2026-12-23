@@ -1,8 +1,8 @@
 # SDLC State Machine Reference
 
 Loaded on demand by the `sdlc-guide` skill. Each section describes one state:
-purpose, allowed actions, expected outputs, exit criteria, next state, and legal
-back-transitions.
+purpose, allowed actions, typical outputs, exit criteria, next state, and
+back-transitions. Scale them to the task: small, clear requests can proceed directly to implementation without optional artifacts or a state file.
 
 Flow overview:
 
@@ -10,7 +10,7 @@ Flow overview:
 intent → design → planning → implementation → review → release → retrospective
             ↑          ↑             |           |         |
             |          |             |           |         └── bugs found → implementation
-            |          |             |           └── rejected → planning (re-ticket) or design
+            |          |             |           └── rejected → planning (revise notes) or design
             |          └── redesign needed ── design
             └── requirements change ── intent
 ```
@@ -28,7 +28,7 @@ intent → design → planning → implementation → review → release → ret
 
 **Outputs.**
 - `docs/intent/intent.md` with problem statement, goals, non-goals, constraints.
-- `docs/sdlc/state.json` recording the state and artifact paths.
+- If tracking is requested or already in use, `docs/sdlc/state.json` records state and artifact paths.
 
 **Exit criteria.**
 - `intent.md` exists with goals, non-goals, and at least one success measure.
@@ -53,8 +53,7 @@ execute.
   modes, security constraints.
 
 **Outputs.**
-- `docs/designs/<feature-name>/` containing the design doc, use cases,
-  architecture/sequence diagrams, and API contracts.
+- A concise design document under `docs/designs/<feature-name>/` or the project convention; add diagrams or contracts when useful.
 
 **Exit criteria.**
 - Design covers all non-goal-excluded requirements in `intent.md`.
@@ -69,54 +68,47 @@ execute.
 
 ## State: `planning`
 
-**Purpose.** Decompose the design into bounded, independently verifiable tickets
-with dependencies and acceptance criteria.
+**Purpose.** Prepare concise execution notes when orchestration would benefit from them.
 
 **What you can do.**
-- Convert the design into tickets — `to-ticket`.
-- Order tickets, mark dependencies and blockers, assign worker handoffs.
+- Use `to-todo` to order work and record dependencies, criteria, blockers, and handoffs.
+- Read existing tickets if supplied, without requiring new tickets.
 
 **Outputs.**
-- Ticket set under the project's tickets location (e.g. `docs/tickets/<feature>/`),
-  each with objective, scope, links to the design, dependencies, and acceptance
-  criteria including a test-first requirement.
+- Optional `todo.md` orchestration notes linked to the design or authorized request.
 
 **Exit criteria.**
-- Every design requirement maps to at least one ticket (traceability complete).
-- No ticket is blocked by an unresolved decision; blockers carry explicit
-  questions and affected behavior.
-- User has approved the ticket set.
+- The authorized outcomes and relevant validation are clear; orchestration notes, if needed, identify ready work and blockers.
+- Material decisions needed by the work are resolved; independent work may proceed around documented blockers.
 
 **Next state:** `implementation`.
 
 **Back-transitions.**
 - Decomposition reveals a design gap → `design`, update the design doc to reflect
-  resolved decisions, then re-plan affected tickets only.
+  resolved decisions, then update affected orchestration notes.
 
 ---
 
 ## State: `implementation`
 
-**Purpose.** Execute tickets, producing working, verified code.
+**Purpose.** Execute authorized work, producing working, verified code.
 
 **What you can do.**
-- Implement one ticket at a time — `software-engineering` (primary skill for
-  production changes per the ticket set).
-- Run a bounded feasibility experiment when a ticket demands it — `proof-of-concept`
-  (POC evidence never substitutes for production delivery).
+- Implement authorized work — `software-engineering` (primary skill for production changes).
+- Run an authorized feasibility experiment when needed — `proof-of-concept` (POC evidence never substitutes for production delivery).
 - Diagnose failing tests or regressions — `debugging`.
 - Scaffold throwaway exploration — `prototype` (must be reconciled back into
-  production tickets if adopted).
+  production work if adopted).
 
 **Outputs.**
 - Code changes plus a passing test that existed *before* the fix/feature (evidence
   of the failing test first).
-- Updated ticket status (completed / blocked with reason).
+- Updated orchestration notes when used (completed / blocked with reason).
 - Notes for review: deviations from the design and why.
 
 **Exit criteria.**
-- All tickets completed or explicitly descoped with a recorded decision.
-- Relevant tests and validation commands from the tickets pass.
+- Required work is completed or explicitly descoped by the user.
+- Relevant tests and acceptance validation pass.
 
 **Next state:** `review`.
 
@@ -142,7 +134,7 @@ with dependencies and acceptance criteria.
 - A verdict exists and, if approved, no critical finding is unresolved.
 
 **Next state:** `release` when approved; when rejected:
-- ticket-level fixes only → `planning` (add fix tickets) → `implementation`
+- targeted fixes → `implementation` (update orchestration notes if useful)
 - systemic issue → `design` (rework the design)
 
 **Back-transitions:** as above; review findings are inputs, not a state to skip.
@@ -160,7 +152,7 @@ with dependencies and acceptance criteria.
 
 **Outputs.**
 - Version bump / changelog entry / tag or published artifact, per project convention.
-- Release notes derived from the ticket set.
+- Release notes derived from the completed work.
 
 **Exit criteria.**
 - The project's release checklist is complete and the artifact is published or
@@ -169,7 +161,7 @@ with dependencies and acceptance criteria.
 **Next state:** `retrospective`.
 
 **Back-transitions.**
-- A bug is found before the artifact is final → `implementation` with a fix ticket.
+- A bug is found before the artifact is final → `implementation` for a fix.
 
 ---
 
@@ -180,12 +172,12 @@ follow-up work.
 
 **What you can do.**
 - Summarize what deviated from intent/design and why.
-- Update process docs (this skill's guardrails, ticket templates, checklists).
-- File follow-up tickets for deferred items.
+- Update process docs and checklists where appropriate.
+- Record follow-up work for deferred items.
 
 **Outputs.**
 - Retro notes (e.g. `docs/sdlc/<feature>/retro.md`).
-- Follow-up tickets for deferred work.
+- Follow-up notes for deferred work.
 - Any updates to skills/templates that review exposed.
 
 **Exit criteria.**
@@ -207,7 +199,7 @@ fresh state branch (`features.<name>` in `state.json`).
   "artifacts": {
     "intent": ["docs/intent/intent.md"],
     "design": ["docs/designs/checkout-v2/"],
-    "tickets": ["docs/tickets/checkout-v2/"]
+    "todo": ["todo.md"]
   },
   "history": [
     { "from": "design", "to": "planning", "at": "2026-10-01T09:00:00Z", "reason": "design approved" }
@@ -220,4 +212,4 @@ fresh state branch (`features.<name>` in `state.json`).
 
 Rules: single-feature projects may keep `current` at top level; multi-feature work
 moves it under `features.<name>.state`. Every transition appends a `history` entry.
-Waivers (skipped states) are recorded in `waivers` with who waived and why.
+An existing project may record waivers when its own process requires them; optional stages do not require a waiver.
